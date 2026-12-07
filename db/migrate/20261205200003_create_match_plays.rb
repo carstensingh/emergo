@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 class CreateMatchPlays < ActiveRecord::Migration[7.2]
   def change
     create_table :match_plays do |t|
