@@ -66,5 +66,4 @@ module EmergoModel
   def jump(origin, destination)
     raise NotImplementedError, "EmergoModel#jump is not implemented"
   end
-
 end

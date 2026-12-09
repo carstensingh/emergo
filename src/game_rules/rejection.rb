@@ -47,5 +47,4 @@ class Rejection
       "The play was rejected."
     end
   end
-
 end

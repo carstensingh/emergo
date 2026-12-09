@@ -5,7 +5,6 @@
 # case, so "C5" and "c5" mean the same square. "q" means quit.
 
 class Console
-
   BAD_INPUT = "Bad input (wrong format, off the board, or not a playable square)"
 
   # say(text : String) : void

@@ -184,5 +184,4 @@ class TurnPrompter
   def report(rejection)
     @console.say(rejection.getMessage)
   end
-
 end

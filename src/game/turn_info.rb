@@ -53,5 +53,4 @@ module TurnInfo
   def isComplete
     raise NotImplementedError, "TurnInfo#isComplete is not implemented"
   end
-
 end

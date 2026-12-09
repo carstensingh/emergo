@@ -3,7 +3,6 @@ require_relative "play_type"
 require_relative "../board/stack"
 
 class Place < Play
-
   def initialize(mover, count, destination)
     @mover = mover
     @count = count
@@ -19,5 +18,4 @@ class Place < Play
   def getPlayType
     PlayType::PLACE
   end
-
 end

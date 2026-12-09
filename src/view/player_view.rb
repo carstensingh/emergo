@@ -22,9 +22,9 @@ class PlayerView
   BANNER
 
   def initialize(model, prompter, console)
-    @model = model        #EmergoModel
-    @prompter = prompter  #TurnPrompter
-    @console = console    #Console
+    @model = model        # EmergoModel
+    @prompter = prompter  # TurnPrompter
+    @console = console    # Console
   end
 
   # start() : void
@@ -85,5 +85,4 @@ class PlayerView
   def colourName(colour)
     colour == Colour::WHITE ? "White" : "Black"
   end
-
-end  
+end

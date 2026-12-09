@@ -23,7 +23,7 @@ class Game
   # turn, with no game started yet.
   def initialize
     @board = Board.new
-    @players = [Player.new(Colour::WHITE), Player.new(Colour::BLACK)]
+    @players = [ Player.new(Colour::WHITE), Player.new(Colour::BLACK) ]
     @referee = Referee.new(@board)
     @turn = Turn.new(@board, @referee)
     @result = Result::NOT_STARTED
@@ -204,5 +204,4 @@ class Game
     end
     nil
   end
-
 end

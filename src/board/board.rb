@@ -42,8 +42,8 @@ class Board
   def getNeighbours(square)
     return [] if square.nil?
 
-    [Direction::NORTHEAST, Direction::NORTHWEST,
-     Direction::SOUTHEAST, Direction::SOUTHWEST].filter_map do |direction|
+    [ Direction::NORTHEAST, Direction::NORTHWEST,
+     Direction::SOUTHEAST, Direction::SOUTHWEST ].filter_map do |direction|
       getNeighbour(square, direction)
     end
   end
@@ -51,8 +51,8 @@ class Board
   def findJumpsFrom(square)
     return [] if square.nil? || square.isVacant
 
-    [Direction::NORTHEAST, Direction::NORTHWEST,
-     Direction::SOUTHEAST, Direction::SOUTHWEST].filter_map do |direction|
+    [ Direction::NORTHEAST, Direction::NORTHWEST,
+     Direction::SOUTHEAST, Direction::SOUTHWEST ].filter_map do |direction|
       over = getNeighbour(square, direction)
       next if over.nil?
 
