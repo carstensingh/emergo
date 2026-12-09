@@ -3,18 +3,20 @@ Rails.application.routes.draw do
   # URL '/'
 
   # Accounts
-  resources :users, only: [:new, :create] # sign up
+  resources :users
+  # sign up
   get    "login",  to: "sessions#new"
   post   "login",  to: "sessions#create"
   delete "logout", to: "sessions#destroy"
   # URL /users/, /users/new/, /login/
 
   # Matches
-  resources :matches, only: [:index, :create, :show] do
+  resources :matches, only: [ :index, :create, :show ] do
     member do
       post :join # second player joins as black
+      post :resign # forfeit -> status abandoned
     end
-    resources :plays, only: [:create], controller: "match_plays"   # submit a move
+    resources :plays, only: [ :create ], controller: "match_plays"   # submit a move
   end
   # URL /matches/
 

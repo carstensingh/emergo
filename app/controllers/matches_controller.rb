@@ -21,16 +21,11 @@ class MatchesController < ApplicationController
 
   # POST /matches or /matches.json
   def create
-    @match = Match.new(match_params)
-
-    respond_to do |format|
-      if @match.save
-        format.html { redirect_to @match, notice: "Match was successfully created." }
-        format.json { render :show, status: :created, location: @match }
-      else
-        format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @match.errors, status: :unprocessable_content }
-      end
+    @match = Match.new(white_player: User.first)   # TODO: current_user once login exists
+    if @match.save
+      redirect_to @match
+    else
+      redirect_to matches_path, alert: @match.errors.full_messages.to_sentence
     end
   end
 
