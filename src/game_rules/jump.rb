@@ -37,5 +37,4 @@ class Jump < Play
   def getDestination
     @destination
   end
-
 end

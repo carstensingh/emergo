@@ -17,5 +17,4 @@ class Move < Play
   def getPlayType
     PlayType::MOVE
   end
-
 end

@@ -37,5 +37,4 @@ module Position
   def getPrisonerCountAt(square)
     raise NotImplementedError, "Position#getPrisonerCountAt is not implemented"
   end
-
 end

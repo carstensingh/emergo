@@ -1,5 +1,4 @@
 class Play
-
   def executePlay
     raise NotImplementedError, "Play#executePlay is not implemented"
   end
@@ -7,5 +6,4 @@ class Play
   def getPlayType
     raise NotImplementedError, "Play#getPlayType is not implemented"
   end
-
 end

@@ -10,5 +10,4 @@ class Reason
   NOT_ADJACENT = new.freeze
   MUST_CONTINUE = new.freeze
   NOT_A_LEGAL_JUMP = new.freeze
-
 end

@@ -133,5 +133,4 @@ class Turn
 
     true
   end
-
 end

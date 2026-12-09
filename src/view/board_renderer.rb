@@ -74,11 +74,10 @@ class BoardRenderer
   end
 
   def borderLine
-    "  +#{(['-' * CELL_WIDTH] * COLUMNS.size).join('+')}+"
+    "  +#{([ '-' * CELL_WIDTH ] * COLUMNS.size).join('+')}+"
   end
 
   def columnLetters
     "   #{COLUMNS.map { |c| c.upcase.center(CELL_WIDTH) }.join(' ')}"
   end
-
 end

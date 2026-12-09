@@ -3,5 +3,4 @@ class PlayType
   PLACE = new.freeze
   MOVE = new.freeze
   CAPTURE = new.freeze
-
 end

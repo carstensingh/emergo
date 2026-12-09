@@ -18,7 +18,7 @@ class Square
   end
 
   def getCoordinate
-    [@column, @row]
+    [ @column, @row ]
   end
 
   def isCentre

@@ -9,5 +9,4 @@ class Result
   IN_PROGRESS = new.freeze
   WON = new.freeze
   ABANDONED = new.freeze
-
 end

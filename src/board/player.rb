@@ -5,7 +5,7 @@ require_relative "piece"
 # One side of a game and the pieces that have not yet entered the board.
 class Player
   def initialize(colour)
-    raise ArgumentError, "colour must be Colour::WHITE or Colour::BLACK" unless [Colour::WHITE, Colour::BLACK].include?(colour)
+    raise ArgumentError, "colour must be Colour::WHITE or Colour::BLACK" unless [ Colour::WHITE, Colour::BLACK ].include?(colour)
 
     @colour = colour
     @hand = Array.new(12) { Piece.new(self) }

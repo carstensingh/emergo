@@ -99,7 +99,7 @@ class Referee
     case turn.getRequiredPlay
     when PlayType::CAPTURE
       if turn.hasCaptureStarted
-        [turn.getCaptureSquare]
+        [ turn.getCaptureSquare ]
       else
         findCaptureOrigins(turn.getMover)
       end
@@ -167,8 +167,8 @@ class Referee
   def givesNewCapture(square, player, opponent)
     return false if canCapture(opponent)
 
-    [Direction::NORTHEAST, Direction::NORTHWEST,
-     Direction::SOUTHEAST, Direction::SOUTHWEST].any? do |direction|
+    [ Direction::NORTHEAST, Direction::NORTHWEST,
+     Direction::SOUTHEAST, Direction::SOUTHWEST ].any? do |direction|
       neighbour = @board.getNeighbour(square, direction)
       landing = @board.getNeighbour(square, direction.getOpposite)
       !neighbour.nil? && !neighbour.isVacant &&
@@ -195,5 +195,4 @@ class Referee
       !findValidMoveDestinations(square).empty?
     end
   end
-
 end
