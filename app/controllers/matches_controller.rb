@@ -1,65 +1,78 @@
 class MatchesController < ApplicationController
-  before_action :set_match, only: %i[ show edit update destroy ]
+  # Load the match from the URL's :id before the actions that need one.
+  before_action :set_match, only: %i[show join resign]
+  # Only the two players in a match may resign.
+  before_action :require_player, only: %i[resign]
 
-  # GET /matches or /matches.json
+  # GET /matches - the lobby: matches waiting for a second player, and your own.
   def index
-    @matches = Match.all
+    @open_matches = Match.waiting.where.not(white_player: current_user)
+    @my_matches = Match.where(white_player: current_user)
+                       .or(Match.where(black_player: current_user))
+                       .order(updated_at: :desc)
   end
 
-  # GET /matches/1 or /matches/1.json
-  def show
-  end
-
-  # GET /matches/new
-  def new
-    @match = Match.new
-  end
-
-  # GET /matches/1/edit
-  def edit
-  end
-
-  # POST /matches or /matches.json
+  # POST /matches - starts a new match with you as White, waiting for Black.
+  # status defaults to 0 (waiting) in the migration, so it isn't set here.
   def create
-    @match = Match.new(white_player: User.first)   # TODO: current_user once login exists
-    if @match.save
-      redirect_to @match
-    else
-      redirect_to matches_path, alert: @match.errors.full_messages.to_sentence
-    end
+    match = Match.create!(white_player: current_user)
+    redirect_to match_path(match)
   end
 
-  # PATCH/PUT /matches/1 or /matches/1.json
-  def update
-    respond_to do |format|
-      if @match.update(match_params)
-        format.html { redirect_to @match, notice: "Match was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @match }
-      else
-        format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @match.errors, status: :unprocessable_content }
-      end
-    end
+  # GET /matches/:id - the match page.
+  # A waiting match has no game yet, so the board is only built once it starts.
+  # GameSession.load rebuilds the game by replaying the match's saved plays.
+  def show
+    @game_session = GameSession.load(@match) unless @match.waiting?
   end
 
-  # DELETE /matches/1 or /matches/1.json
-  def destroy
-    @match.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to matches_path, notice: "Match was successfully destroyed.", status: :see_other }
-      format.json { head :no_content }
+  # POST /matches/:id/join - you become Black and the game begins.
+  def join
+    if !@match.waiting? || @match.white_player == current_user
+      return redirect_to(matches_path, alert: "You can't join that match.")
     end
+
+    @match.update!(black_player: current_user, status: :in_progress)
+    GameChannel.start_game(@match) # tells White that Black arrived
+    redirect_to match_path(@match)
+  rescue ActiveRecord::StaleObjectError
+    # Two people pressed Join at the same moment; the second one lands here.
+    redirect_to matches_path, alert: "Someone else joined that match first."
+  end
+
+  # POST /matches/:id/resign - you give up and your opponent wins.
+  # Handled here instead of with Game#quitGame, because quitGame always makes the
+  # player whose turn it is resign, and on the web either player may resign.
+  def resign
+    unless @match.in_progress?
+      return redirect_to(match_path(@match), alert: "This match isn't in progress.")
+    end
+
+    @match.update!(status: :abandoned, winner: opponent_of(current_user))
+    GameChannel.end_game(@match) # tells both players the game is over
+    redirect_to match_path(@match)
+  rescue ActiveRecord::StaleObjectError
+    redirect_to match_path(@match), alert: "The match just changed. Please try again."
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_match
-      @match = Match.find(params[:id])
-    end
 
-    # Only allow a list of trusted parameters through.
-    def match_params
-      params.require(:match).permit(:white_player_id, :black_player_id, :winner_id, :status)
-    end
+  def set_match
+    @match = Match.find(params[:id])
+  end
+
+  def require_player
+    return if player?(current_user)
+
+    redirect_to matches_path, alert: "You're not playing in that match."
+  end
+
+  def player?(user)
+    user == @match.white_player || user == @match.black_player
+  end
+
+  # The other player in this match.
+  def opponent_of(user)
+    user == @match.white_player ? @match.black_player : @match.white_player
+  end
 end
