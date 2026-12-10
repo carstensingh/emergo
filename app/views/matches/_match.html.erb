@@ -1,17 +1,17 @@
 <div id="<%= dom_id match %>">
   <p>
     <strong>White player:</strong>
-    <%= match.white_player_id %>
+    <%= match.white_player.username %>
   </p>
 
   <p>
     <strong>Black player:</strong>
-    <%= match.black_player_id %>
+    <%= match.black_player&.username %>
   </p>
 
   <p>
     <strong>Winner:</strong>
-    <%= match.winner_id %>
+    <%= match.winner&.username %>
   </p>
 
   <p>
