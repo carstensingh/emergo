@@ -17,7 +17,10 @@ export default class extends Controller {
       },
       //if connection fails, we come back
       connected: function () {
-        self.updateBoard()
+        if (self.hasConnected) {
+          self.updateBoard()
+        }
+        self.hasConnected = true
       }
     })
   }

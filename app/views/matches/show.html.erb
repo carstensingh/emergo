@@ -1,4 +1,6 @@
-<div>
+<div data-controller="game-view" data-game-view-match-id-value="<%= @match.id %>">
+  <p data-game-view-target="message"></p>
+
   <% if @match.waiting? %>
     <%= button_to "Join as black", join_match_path(@match) %>
   <% end %>
