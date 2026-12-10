@@ -1,23 +1,22 @@
 class GameChannel < ApplicationCable::Channel
-
-  #browser requests to follow a game
+  # browser requests to follow a game
   def subscribed
     game = Match.find_by(id: params[:match_id])
 
     if game == nil
-      #game does not exist
+      # game does not exist
       reject
     else
       stream_for game
     end
   end
 
-  #browser leaves 
+  # browser leaves
   def unsubscribed
     stop_all_streams
   end
 
-  #updates the board view
+  # updates the board view
   def self.update_board_view(game, play)
     if play == nil
       return
@@ -27,13 +26,13 @@ class GameChannel < ApplicationCable::Channel
     broadcast_to(game, message)
   end
 
-  #beginning a game
+  # beginning a game
   def self.start_game(game)
     message = { event: "start_game", status: game.status }
     broadcast_to(game, message)
   end
 
-  #ending a game
+  # ending a game
   def self.end_game(game)
     winner = nil
 
