@@ -1,16 +1,24 @@
 Rails.application.routes.draw do
-  resources :matches
+  root "matches#index" # lobby: list of open matches
+  # URL '/'
+
+  # Accounts
   resources :users
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  # sign up
+  get    "login",  to: "sessions#new"
+  post   "login",  to: "sessions#create"
+  delete "logout", to: "sessions#destroy"
+  # URL /users/, /users/new/, /login/
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # Matches
+  resources :matches, only: [ :index, :create, :show ] do
+    member do
+      post :join # second player joins as black
+      post :resign # forfeit -> status abandoned
+    end
+    resources :plays, only: [ :create ], controller: "match_plays"   # submit a move
+  end
+  # URL /matches/
+
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/*
-  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end

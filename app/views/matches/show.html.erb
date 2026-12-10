@@ -1,10 +1,11 @@
-<p style="color: green"><%= notice %></p>
-
-<%= render @match %>
-
 <div>
-  <%= link_to "Edit this match", edit_match_path(@match) %> |
-  <%= link_to "Back to matches", matches_path %>
+  <% if @match.waiting? %>
+    <%= button_to "Join as black", join_match_path(@match) %>
+  <% end %>
 
-  <%= button_to "Destroy this match", @match, method: :delete %>
+  <% if @match.in_progress? %>
+    <%= button_to "Resign", resign_match_path(@match) %>
+  <% end %>
+
+  <%= link_to "Back to matches", matches_path %>
 </div>
