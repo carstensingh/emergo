@@ -63,16 +63,15 @@ class GameSession
 
     @match.with_lock do
       rebuild
-      if !mover?(user)
-        error = NOT_YOUR_TURN
-      else
-        rejection = @game.quitGame
 
-        if rejection != nil
-          error = rejection.getMessage
-        else
-          @match.update!(status: :abandoned, winner: winner_user)
-        end
+      if !@game.isInProgress
+        error = "This match isn't in progress."
+      elsif user == @match.white_player
+        @match.update!(status: :abandoned, winner: @match.black_player)
+      elsif user == @match.black_player
+        @match.update!(status: :abandoned, winner: @match.white_player)
+      else
+        error = "You're not playing in that match."
       end
     end
 
@@ -106,6 +105,10 @@ class GameSession
   end
 
   def winner_user
+    if @match.abandoned?
+      return @match.winner
+    end
+
     user_for(@game.getWinner)
   end
 
@@ -118,6 +121,12 @@ class GameSession
       required_play = play_name(@game.getRequiredPlay)
     end
 
+    winner = nil
+    winning_user = winner_user
+    if winning_user != nil
+      winner = colour_of(winning_user)
+    end
+
     hands = {
       white: @game.getPiecesInHand(Colour::WHITE),
       black: @game.getPiecesInHand(Colour::BLACK)
@@ -128,7 +137,7 @@ class GameSession
       turn: @game.getTurnNumber,
       mover: mover,
       required_play: required_play,
-      winner: colour_name(@game.getWinner),
+      winner: winner,
       hands: hands,
       squares: occupied_squares,
       playable: @game.findPlayableSquares
