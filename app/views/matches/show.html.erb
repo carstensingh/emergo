@@ -1,11 +1,197 @@
-<div>
+<p style="color: green"><%= notice %></p>
+<p style="color: red"><%= alert %></p>
+
+<div
+  data-controller="game"
+  data-game-match-id-value="<%= @match.id %>">
+
+  <h1>Emergo</h1>
+
+  <p>
+    <strong>White:</strong>
+    <%= @match.white_player.username %>
+  </p>
+
+  <p>
+    <strong>Black:</strong>
+    <%= @match.black_player&.username || "Waiting for player..." %>
+  </p>
+
+  <p data-game-target="message"></p>
+
   <% if @match.waiting? %>
-    <%= button_to "Join as black", join_match_path(@match) %>
+
+    <p>Waiting for a second player.</p>
+
+    <% if current_user != @match.white_player %>
+      <%= button_to "Join as Black", join_match_path(@match), method: :post %>
+    <% end %>
+
+  <% elsif @match.in_progress? %>
+
+    <hr>
+
+    <h2><%= @game_state[:mover]&.capitalize %> to move</h2>
+
+    <p>
+      <strong>Required play:</strong>
+      <%= @game_state[:required_play]&.capitalize %>
+    </p>
+
+    <p>
+      White in hand: <%= @game_state[:hands][:white] %>
+      |
+      Black in hand: <%= @game_state[:hands][:black] %>
+    </p>
+
+    <h3>Board</h3>
+
+    <table style="border-collapse: collapse;">
+      <% (1..9).to_a.reverse.each do |row| %>
+        <tr>
+          <th style="padding: 5px;"><%= row %></th>
+
+          <% ("a".."i").each_with_index do |column, column_index| %>
+            <% square = "#{column}#{row}" %>
+            <% playable_square = (column_index + row).odd? %>
+
+            <% if playable_square %>
+              <% stack = @game_state[:squares][square] %>
+              <% selectable = @game_state[:playable].include?(square) %>
+
+              <td
+                style="
+                  width: 55px;
+                  height: 55px;
+                  text-align: center;
+                  border: 1px solid black;
+                  <%= 'outline: 3px solid green;' if selectable %>
+                "
+              >
+                <strong><%= square.upcase %></strong>
+
+                <% if stack %>
+                  <br>
+                  <%= stack[:owner] == "white" ? "W" : "B" %><%= stack[:cap] %>
+
+                  <% if stack[:prisoners] > 0 %>
+                    /<%= stack[:prisoners] %>
+                  <% end %>
+                <% end %>
+              </td>
+            <% else %>
+              <td style="width: 55px; height: 55px;"></td>
+            <% end %>
+          <% end %>
+        </tr>
+      <% end %>
+
+      <tr>
+        <th></th>
+        <% ("A".."I").each do |column| %>
+          <th><%= column %></th>
+        <% end %>
+      </tr>
+    </table>
+
+    <br>
+
+    <% if @game_session.mover?(current_user) %>
+
+      <h3>Your turn</h3>
+
+      <% if @game_state[:required_play] == "place" %>
+
+        <%= form_with url: match_plays_path(@match), method: :post do |form| %>
+          <%= hidden_field_tag :play_type, "place" %>
+
+          <div>
+            <%= label_tag :destination, "Place piece on:" %>
+            <%= select_tag :destination,
+                  options_for_select(@game_state[:playable].map { |s| [s.upcase, s] }) %>
+          </div>
+
+          <br>
+          <%= form.submit "Place Piece" %>
+        <% end %>
+
+      <% elsif @game_state[:required_play] == "move" %>
+
+        <%= form_with url: match_plays_path(@match), method: :post do |form| %>
+          <%= hidden_field_tag :play_type, "move" %>
+
+          <div>
+            <%= label_tag :origin, "Move stack from:" %>
+            <%= select_tag :origin,
+                  options_for_select(@game_state[:playable].map { |s| [s.upcase, s] }) %>
+          </div>
+
+          <div>
+            <%= label_tag :destination, "Destination:" %>
+            <%= text_field_tag :destination, nil, placeholder: "e.g. D6" %>
+          </div>
+
+          <br>
+          <%= form.submit "Move Stack" %>
+        <% end %>
+
+      <% elsif @game_state[:required_play] == "capture" %>
+
+        <%= form_with url: match_plays_path(@match), method: :post do |form| %>
+          <%= hidden_field_tag :play_type, "capture" %>
+
+          <div>
+            <%= label_tag :origin, "Capture with stack on:" %>
+            <%= select_tag :origin,
+                  options_for_select(@game_state[:playable].map { |s| [s.upcase, s] }) %>
+          </div>
+
+          <div>
+            <%= label_tag :destination, "Jump to:" %>
+            <%= text_field_tag :destination, nil, placeholder: "e.g. E7" %>
+          </div>
+
+          <br>
+          <%= form.submit "Capture" %>
+        <% end %>
+
+      <% end %>
+
+    <% else %>
+
+      <p><strong>Waiting for the other player to move...</strong></p>
+
+    <% end %>
+
+    <br>
+
+    <%= button_to "Resign",
+          resign_match_path(@match),
+          method: :post,
+          data: { turbo_confirm: "Are you sure you want to resign?" } %>
+
+  <% else %>
+
+    <hr>
+
+    <h2>Game Over</h2>
+
+    <p>
+      <strong>Status:</strong>
+      <%= @match.status.humanize %>
+    </p>
+
+    <% if @match.winner %>
+      <p>
+        <strong>Winner:</strong>
+        <%= @match.winner.username %>
+      </p>
+    <% end %>
+
   <% end %>
 
-  <% if @match.in_progress? %>
-    <%= button_to "Resign", resign_match_path(@match) %>
-  <% end %>
+  <br>
 
   <%= link_to "Back to matches", matches_path %>
+
 </div>

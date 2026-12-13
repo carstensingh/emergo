@@ -1,0 +1,26 @@
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/cgi-0.5.2/ext/cgi/escape
+/usr/bin/ruby3.3 -I/usr/lib/ruby/vendor_ruby extconf.rb
+creating Makefile
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/cgi-0.5.2/ext/cgi/escape
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-vn40k6 sitelibdir\=./.gem.20261213-4037726-vn40k6 clean
+make: Warning: File 'Makefile' has modification time 30 s in the future
+make: warning:  Clock skew detected.  Your build may be incomplete.
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/cgi-0.5.2/ext/cgi/escape
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-vn40k6 sitelibdir\=./.gem.20261213-4037726-vn40k6
+make: Warning: File 'Makefile' has modification time 30 s in the future
+compiling escape.c
+linking shared-object cgi/escape.so
+make: warning:  Clock skew detected.  Your build may be incomplete.
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/cgi-0.5.2/ext/cgi/escape
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-vn40k6 sitelibdir\=./.gem.20261213-4037726-vn40k6 install
+make: Warning: File 'Makefile' has modification time 27 s in the future
+/usr/bin/install -c -m 0755 escape.so ./.gem.20261213-4037726-vn40k6/cgi
+make: warning:  Clock skew detected.  Your build may be incomplete.
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/cgi-0.5.2/ext/cgi/escape
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-vn40k6 sitelibdir\=./.gem.20261213-4037726-vn40k6 clean
+make: Warning: File 'Makefile' has modification time 24 s in the future
+make: warning:  Clock skew detected.  Your build may be incomplete.

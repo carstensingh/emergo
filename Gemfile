@@ -58,3 +58,5 @@ group :test do
   gem "selenium-webdriver"
   gem "minitest", "~> 5.25"
 end
+
+gem "jsbundling-rails", "~> 1.3"
