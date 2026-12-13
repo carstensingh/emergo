@@ -27,6 +27,12 @@ class MatchesController < ApplicationController
     unless @match.waiting?
       @game_session = GameSession.load(@match)
       @game_state = @game_session.state
+
+      @valid_destinations = {}
+
+      @game_state[:playable].each do |origin|
+        @valid_destinations[origin] = @game_session.destinations(origin)
+      end
     end
   end
 
