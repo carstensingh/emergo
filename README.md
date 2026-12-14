@@ -23,7 +23,7 @@ Code is hand written split up the in the following way:
 | Team member | Role | Code on `main` |
 | --- | --- | --- |
 | Muhammad Ali | A: data model | Migrations for `users`, `matches`, and `match_plays` (`db/migrate/`) |
-| `senyadrip` (GitHub handle; real name not confirmed) | B: routing | Rails app setup and scaffolding, `config/routes.rb`, and route changes to the controllers and match views |
+| Arseny Matveev | B: routing | Rails app setup and scaffolding, `config/routes.rb`, and route changes to the controllers and match views |
 | Ifezue Chikaima | C: controllers | `ApplicationController` login check, `SessionsController`, `UsersController`, `MatchesController`, and `MatchPlaysController` |
 | Carsten Singh | D: game logic | M3 game logic moved into `lib/emergo/`, and `GameSession` (`app/models/game_session.rb`), including the resign rule |
 | Sukhman Kaur | E: real time | `GameChannel` (`app/channels/game_channel.rb`), the Action Cable connection, `game_view_controller.js`, and the board refresh fix |
