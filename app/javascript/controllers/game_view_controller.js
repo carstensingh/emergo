@@ -160,9 +160,9 @@ export default class extends Controller {
       this.clearSquareHighlights()
 
       // Selected origin
-      squareElement.style.background = "#a9a9a9"
+      squareElement.style.background = "#6C584D"
       squareElement.style.boxShadow =
-        "inset 0 0 0 2px #222"
+        "inset 0 0 0 2px #3D2F2A"
 
       this.showDestinationSquares(square)
 
@@ -227,7 +227,7 @@ export default class extends Controller {
       .forEach((cell) => {
 
         if (destinations.includes(cell.dataset.square)) {
-          cell.style.background = "#b5b5b5"
+          cell.style.background = "#6C584D"
           cell.dataset.destination = "true"
         } else {
           cell.dataset.destination = "false"
@@ -240,7 +240,7 @@ export default class extends Controller {
       .querySelectorAll("[data-square]")
       .forEach((cell) => {
 
-        cell.style.background = "#eeeeee"
+        cell.style.background = "#AA8467"
         cell.style.boxShadow = ""
         cell.dataset.destination = "false"
       })
@@ -255,9 +255,9 @@ export default class extends Controller {
         cell.dataset.destination = "false"
 
         if (cell.dataset.selectable === "true") {
-          cell.style.background = "#c7c7c7"
+          cell.style.background = "#6C584D"
         } else {
-          cell.style.background = "#eeeeee"
+          cell.style.background = "#AA8467"
         }
       })
   }
