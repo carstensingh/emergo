@@ -29,7 +29,7 @@ We split it up the in the following way:
 | Ifezue Chikaima | C: controllers | `ApplicationController` login check, `SessionsController`, `UsersController`, `MatchesController`, and `MatchPlaysController` |
 | Carsten Singh | D: game logic | M3 game logic moved into `lib/emergo/`, and `GameSession` (`app/models/game_session.rb`), including the resign rule |
 | Sukhman Kaur | E: real time | `GameChannel` (`app/channels/game_channel.rb`), the Action Cable connection, `game_view_controller.js`, and the board refresh fix |
-| Umme Aymann | F: use cases |Wrote the updated use cases and use case diagram for the web system. |
+| Umme Aymann | F: use cases and views | Wrote the updated use cases and use case diagram for the web system, and worked on the Rails views and UI styling throughout the application. |
 
 `GameSession` (`app/models/game_session.rb`) is an adapter between the Rails models and `Game`. It does the following:
  
