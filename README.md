@@ -45,3 +45,8 @@ We split it up the in the following way:
 ### Implementation team's code
 
 The classes in `lib/emergo/` are Group 10's M3 code for our design, copied without changes apart from whitespace fixes for RuboCop. The M3 console view classes (`PlayerView`, `TurnPrompter`, `BoardRenderer`, and `Console`) are replaced by the Rails views and controllers.
+
+
+### Changes between models
+
+With resigning, in M3, Game.quitGame() ends the game as a loss for the player whose turn it is. In M4, either player can resign at any time and the player who resigns loses.
