@@ -1,0 +1,26 @@
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/bindex-0.8.1/ext/skiptrace
+/usr/bin/ruby3.3 -I/usr/lib/ruby/vendor_ruby extconf.rb
+creating Makefile
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/bindex-0.8.1/ext/skiptrace
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-tk6df2 sitelibdir\=./.gem.20261213-4037726-tk6df2 clean
+make: Warning: File 'Makefile' has modification time 30 s in the future
+make: warning:  Clock skew detected.  Your build may be incomplete.
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/bindex-0.8.1/ext/skiptrace
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-tk6df2 sitelibdir\=./.gem.20261213-4037726-tk6df2
+make: Warning: File 'Makefile' has modification time 30 s in the future
+compiling cruby.c
+linking shared-object skiptrace/internal/cruby.so
+make: warning:  Clock skew detected.  Your build may be incomplete.
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/bindex-0.8.1/ext/skiptrace
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-tk6df2 sitelibdir\=./.gem.20261213-4037726-tk6df2 install
+make: Warning: File 'Makefile' has modification time 28 s in the future
+/usr/bin/install -c -m 0755 cruby.so ./.gem.20261213-4037726-tk6df2/skiptrace/internal
+make: warning:  Clock skew detected.  Your build may be incomplete.
+
+current directory: /home/undergrad/0/uaymann/CIS3260/emergo/vendor/bundle/ruby/3.3.0/gems/bindex-0.8.1/ext/skiptrace
+make DESTDIR\= sitearchdir\=./.gem.20261213-4037726-tk6df2 sitelibdir\=./.gem.20261213-4037726-tk6df2 clean
+make: Warning: File 'Makefile' has modification time 21 s in the future
+make: warning:  Clock skew detected.  Your build may be incomplete.

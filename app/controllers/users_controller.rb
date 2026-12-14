@@ -7,6 +7,10 @@ class UsersController < ApplicationController
     @user = User.new
   end
 
+  def index
+    @users = User.all
+  end
+
   # POST /users - creates the account and logs the new player in.
   def create
     @user = User.new(user_params)
@@ -26,4 +30,5 @@ class UsersController < ApplicationController
   def user_params
     params.require(:user).permit(:username, :password, :password_confirmation)
   end
+  
 end

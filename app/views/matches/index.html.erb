@@ -1,16 +1,579 @@
-<p style="color: green"><%= notice %></p>
+<p style="color: red"><%= alert %></p>
 
-<% content_for :title, "Matches" %>
+<div style="
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 30px;
+">
 
-<h1>Matches</h1>
+  <p style="
+    margin: 0;
+    justify-self: start;
+  ">
+    Hello, <strong><%= current_user.username %></strong>!
+  </p>
 
-<div id="matches">
-  <% @matches.each do |match| %>
-    <%= render match %>
-    <p>
-      <%= link_to "Show this match", match %>
-    </p>
-  <% end %>
+  <h1 style="
+    margin: 0;
+    text-align: center;
+  ">
+    Emergo Web
+  </h1>
+
+  <div style="justify-self: end;">
+    <%= button_to "Log Out",
+          logout_path,
+          method: :delete,
+          style: "
+            padding: 8px 14px;
+            border: 2px solid #222;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+          " %>
+  </div>
+
 </div>
 
-<%= button_to "New match", matches_path, method: :post %>
+
+<% in_progress_matches = @my_matches.select(&:in_progress?) %>
+<% waiting_matches = @my_matches.select(&:waiting?) %>
+
+<% won_matches = @my_matches.select { |match|
+     match.won? && match.winner == current_user
+   } %>
+
+<% lost_matches = @my_matches.select { |match|
+     match.won? && match.winner != current_user
+   } %>
+
+<% abandoned_matches = @my_matches.select(&:abandoned?) %>
+
+
+<!-- YOUR MATCHES -->
+
+<div style="
+  max-width: 620px;
+  margin: 0 auto 28px auto;
+  padding: 22px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background: white;
+">
+
+  <h2 style="
+    text-align: center;
+    margin-top: 0;
+  ">
+    Your Matches
+  </h2>
+
+  <div style="
+  text-align: center;
+  margin-bottom: 30px;
+">
+
+  <%= button_to "Start New Match",
+    matches_path,
+    method: :post,
+    style: "
+      padding: 10px 18px;
+      border: 1px solid green;
+      border-radius: 6px;
+      background: green;
+      color: white;
+      cursor: pointer;
+      font-weight: 500;
+    " %>
+  </div>
+
+  <!-- IN PROGRESS -->
+
+  <h3 style="text-align: center;">
+    In Progress
+  </h3>
+
+  <% if in_progress_matches.any? %>
+
+    <div style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    ">
+
+      <% in_progress_matches.each do |match| %>
+
+        <div style="
+          border: 1px solid #ccc;
+          border-radius: 8px;
+          padding: 14px;
+          width: 100%;
+          max-width: 420px;
+          background: #f8f8f8;
+        ">
+
+          <p style="margin-top: 0;">
+            <strong>In Progress</strong>
+          </p>
+
+          <p>
+            White:
+            <strong><%= match.white_player.username %></strong>
+          </p>
+
+          <p>
+            Black:
+            <strong><%= match.black_player.username %></strong>
+          </p>
+
+          <%= link_to "Continue Game →",
+                match_path(match),
+                style: "
+                  display: inline-block;
+                  padding: 8px 14px;
+                  border: 2px solid green;
+                  border-radius: 6px;
+                  text-decoration: none;
+                  color: green;
+                  background: white;
+                  font-weight: bold;
+                " %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+  <% else %>
+
+    <p style="
+      text-align: center;
+      color: #666;
+    ">
+      No games currently in progress.
+    </p>
+
+  <% end %>
+
+
+  <hr style="
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 26px 0;
+  ">
+
+
+  <!-- NOT STARTED -->
+
+  <h3 style="text-align: center;">
+    Not Started
+  </h3>
+
+  <% if waiting_matches.any? %>
+
+    <div style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    ">
+
+      <% waiting_matches.each do |match| %>
+
+        <div style="
+          border: 1px solid #ccc;
+          border-radius: 8px;
+          padding: 14px;
+          width: 100%;
+          max-width: 420px;
+          background: #f8f8f8;
+        ">
+
+          <p style="margin-top: 0;">
+            <strong>Waiting for Player</strong>
+          </p>
+
+          <p>
+            White:
+            <strong><%= match.white_player.username %></strong>
+          </p>
+
+          <p>
+            Black:
+            <strong>Waiting...</strong>
+          </p>
+
+          <%= link_to "View Match →",
+                match_path(match),
+                style: "
+                  display: inline-block;
+                  padding: 8px 14px;
+                  border: 2px solid #222;
+                  border-radius: 6px;
+                  text-decoration: none;
+                  color: #222;
+                  background: white;
+                  font-weight: bold;
+                " %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+  <% else %>
+
+    <p style="
+      text-align: center;
+      color: #666;
+    ">
+      No matches waiting to start.
+    </p>
+
+  <% end %>
+
+</div>
+
+
+<!-- OPEN MATCHES -->
+
+<div style="
+  max-width: 620px;
+  margin: 0 auto 28px auto;
+  padding: 22px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background: white;
+">
+
+  <h2 style="
+    text-align: center;
+    margin-top: 0;
+  ">
+    Open Matches
+  </h2>
+
+  <% if @open_matches.any? %>
+
+    <div style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    ">
+
+      <% @open_matches.each do |match| %>
+
+        <div style="
+          border: 1px solid #ccc;
+          border-radius: 8px;
+          padding: 14px;
+          width: 100%;
+          max-width: 420px;
+          background: #f8f8f8;
+        ">
+
+          <p style="margin-top: 0;">
+            <strong><%= match.white_player.username %></strong>
+            is waiting for an opponent.
+          </p>
+
+          <%= button_to "Join Match →",
+                join_match_path(match),
+                method: :post,
+                style: "
+                  padding: 8px 14px;
+                  border: 2px solid #222;
+                  border-radius: 6px;
+                  background: white;
+                  cursor: pointer;
+                  font-weight: bold;
+                " %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+  <% else %>
+
+    <p style="
+      text-align: center;
+      color: #666;
+    ">
+      No open matches right now.
+    </p>
+
+  <% end %>
+
+</div>
+
+
+<!-- COMPLETED MATCHES -->
+
+<div style="
+  max-width: 620px;
+  margin: 0 auto 28px auto;
+  padding: 22px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background: white;
+">
+
+  <h2 style="
+    text-align: center;
+    margin-top: 0;
+  ">
+    Completed Matches
+  </h2>
+
+
+  <!-- WON -->
+
+  <h3 style="
+    text-align: center;
+    color: #247a32;
+  ">
+    Won
+  </h3>
+
+  <% if won_matches.any? %>
+
+    <div style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    ">
+
+      <% won_matches.each do |match| %>
+
+        <div style="
+          border: 1px solid #ccc;
+          border-left: 5px solid #4a9b5b;
+          border-radius: 8px;
+          padding: 14px;
+          width: 100%;
+          max-width: 420px;
+          background: #f8f8f8;
+        ">
+
+          <p style="
+            margin-top: 0;
+            color: #247a32;
+          ">
+            <strong>Won</strong>
+          </p>
+
+          <p>
+            <%= match.white_player.username %>
+            vs
+            <%= match.black_player&.username || "No opponent" %>
+          </p>
+
+          <%= link_to "View Match →",
+                match_path(match),
+                style: "
+                  display: inline-block;
+                  padding: 8px 14px;
+                  border: 2px solid #222;
+                  border-radius: 6px;
+                  text-decoration: none;
+                  color: #222;
+                  background: white;
+                  font-weight: bold;
+                " %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+  <% else %>
+
+    <p style="
+      text-align: center;
+      color: #666;
+    ">
+      No wins yet.
+    </p>
+
+  <% end %>
+
+
+  <hr style="
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 26px 0;
+  ">
+
+
+  <!-- LOST -->
+
+  <h3 style="
+    text-align: center;
+    color: #a32b2b;
+  ">
+    Lost
+  </h3>
+
+  <% if lost_matches.any? %>
+
+    <div style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    ">
+
+      <% lost_matches.each do |match| %>
+
+        <div style="
+          border: 1px solid #ccc;
+          border-left: 5px solid #c95d5d;
+          border-radius: 8px;
+          padding: 14px;
+          width: 100%;
+          max-width: 420px;
+          background: #f8f8f8;
+        ">
+
+          <p style="
+            margin-top: 0;
+            color: #a32b2b;
+          ">
+            <strong>Lost</strong>
+          </p>
+
+          <p>
+            <%= match.white_player.username %>
+            vs
+            <%= match.black_player&.username || "No opponent" %>
+          </p>
+
+          <%= link_to "View Match →",
+                match_path(match),
+                style: "
+                  display: inline-block;
+                  padding: 8px 14px;
+                  border: 2px solid #222;
+                  border-radius: 6px;
+                  text-decoration: none;
+                  color: #222;
+                  background: white;
+                  font-weight: bold;
+                " %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+  <% else %>
+
+    <p style="
+      text-align: center;
+      color: #666;
+    ">
+      No losses yet.
+    </p>
+
+  <% end %>
+
+
+  <hr style="
+    border: none;
+    border-top: 1px solid #ddd;
+    margin: 26px 0;
+  ">
+
+
+  <!-- ABANDONED -->
+
+  <h3 style="
+    text-align: center;
+    color: #666;
+  ">
+    Abandoned
+  </h3>
+
+  <% if abandoned_matches.any? %>
+
+    <div style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    ">
+
+      <% abandoned_matches.each do |match| %>
+
+        <div style="
+          border: 1px solid #ccc;
+          border-left: 5px solid #888;
+          border-radius: 8px;
+          padding: 14px;
+          width: 100%;
+          max-width: 420px;
+          background: #f8f8f8;
+        ">
+
+          <p style="
+            margin-top: 0;
+            color: #666;
+          ">
+            <strong>Abandoned</strong>
+          </p>
+
+          <p>
+            <%= match.white_player.username %>
+            vs
+            <%= match.black_player&.username || "No opponent" %>
+          </p>
+
+          <% if match.winner %>
+            <p>
+              Winner:
+              <strong><%= match.winner.username %></strong>
+            </p>
+          <% end %>
+
+          <%= link_to "View Match →",
+                match_path(match),
+                style: "
+                  display: inline-block;
+                  padding: 8px 14px;
+                  border: 2px solid #222;
+                  border-radius: 6px;
+                  text-decoration: none;
+                  color: #222;
+                  background: white;
+                  font-weight: bold;
+                " %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+  <% else %>
+
+    <p style="
+      text-align: center;
+      color: #666;
+    ">
+      No abandoned matches.
+    </p>
+
+  <% end %>
+
+</div>

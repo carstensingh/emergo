@@ -10,6 +10,7 @@ class MatchesController < ApplicationController
     @my_matches = Match.where(white_player: current_user)
                        .or(Match.where(black_player: current_user))
                        .order(updated_at: :desc)
+    @matches = Match.all
   end
 
   # POST /matches - starts a new match with you as White, waiting for Black.
@@ -23,7 +24,16 @@ class MatchesController < ApplicationController
   # A waiting match has no game yet, so the board is only built once it starts.
   # GameSession.load rebuilds the game by replaying the match's saved plays.
   def show
-    @game_session = GameSession.load(@match) unless @match.waiting?
+    unless @match.waiting?
+      @game_session = GameSession.load(@match)
+      @game_state = @game_session.state
+
+      @valid_destinations = {}
+
+      @game_state[:playable].each do |origin|
+        @valid_destinations[origin] = @game_session.destinations(origin)
+      end
+    end
   end
 
   # POST /matches/:id/join - you become Black and the game begins.

@@ -1,11 +1,29 @@
-<% content_for :title, "New user" %>
+<div style="
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 28px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: white;
+">
 
-<h1>New user</h1>
+  <h1 style="
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 24px;
+  ">
+    Create Account
+  </h1>
 
-<%= render "form", user: @user %>
+  <%= render "form", user: @user %>
 
-<br>
+  <p style="
+    text-align: center;
+    margin-top: 22px;
+    margin-bottom: 0;
+  ">
+    Already have an account?
+    <%= link_to "Back to Sign In", login_path %>
+  </p>
 
-<div>
-  <%= link_to "Back to users", users_path %>
 </div>

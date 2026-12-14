@@ -1,0 +1,81 @@
+<div style="
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 28px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: white;
+">
+
+  <h1 style="
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 24px;
+  ">
+    Sign In
+  </h1>
+
+  <% if flash[:alert] %>
+    <p style="
+      color: #b00020;
+      text-align: center;
+      margin-bottom: 18px;
+    ">
+      <%= flash[:alert] %>
+    </p>
+  <% end %>
+
+  <%= form_with url: login_path, method: :post do |form| %>
+
+    <div style="margin-bottom: 14px;">
+      <%= label_tag :username, "Username",
+            style: "display: block; margin-bottom: 5px;" %>
+
+      <%= text_field_tag :username, nil,
+            style: "
+              width: 100%;
+              box-sizing: border-box;
+              padding: 9px;
+              border: 1px solid #999;
+              border-radius: 5px;
+            " %>
+    </div>
+
+    <div style="margin-bottom: 18px;">
+      <%= label_tag :password, "Password",
+            style: "display: block; margin-bottom: 5px;" %>
+
+      <%= password_field_tag :password, nil,
+            style: "
+              width: 100%;
+              box-sizing: border-box;
+              padding: 9px;
+              border: 1px solid #999;
+              border-radius: 5px;
+            " %>
+    </div>
+
+    <div style="text-align: center;">
+      <%= submit_tag "Sign In",
+            style: "
+              padding: 9px 18px;
+              border: 2px solid #222;
+              border-radius: 6px;
+              background: white;
+              cursor: pointer;
+              font-weight: bold;
+            " %>
+    </div>
+
+  <% end %>
+
+  <p style="
+    text-align: center;
+    margin-top: 22px;
+    margin-bottom: 0;
+  ">
+    Don't have an account?
+    <%= link_to "Create Account", new_user_path %>
+  </p>
+
+</div>

@@ -1,13 +1,637 @@
-<div data-controller="game-view" data-game-view-match-id-value="<%= @match.id %>">
-  <p data-game-view-target="message"></p>
+<div
+  data-controller="game"
+  data-game-match-id-value="<%= @match.id %>"
+  data-game-required-play-value="<%= @game_state&.dig(:required_play) %>"
+  data-game-can-play-value="<%= @game_session&.mover?(current_user) || false %>"
+  data-game-destinations-value="<%= @valid_destinations.to_json %>">
+
+  <%# ---------- TOP BAR ---------- %>
+
+  <div style="
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-top: 16px;
+    margin-bottom: 6px;
+  ">
+
+    <div style="justify-self: start;">
+      <%= link_to "← Back to Matches",
+            matches_path,
+            style: "
+              display: inline-block;
+              padding: 8px 14px;
+              border: 2px solid #222;
+              border-radius: 6px;
+              text-decoration: none;
+              color: #222;
+              background: white;
+              font-weight: bold;
+            " %>
+    </div>
+
+
+    <h1 style="
+      margin: 0;
+      text-align: center;
+    ">
+      Emergo Web
+    </h1>
+
+
+    <div style="
+      justify-self: end;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    ">
+
+      <% if @match.in_progress? %>
+        <%= button_to "Quit",
+              resign_match_path(@match),
+              method: :post,
+              data: {
+                turbo_confirm: "Are you sure you want to quit the game? Your opponent will win the match."
+              },
+              style: "
+                padding: 8px 14px;
+                border: 2px solid red;
+                border-radius: 6px;
+                background: white;
+                color: red;
+                cursor: pointer;
+                font-weight: bold;
+              " %>
+      <% end %>
+
+      <%= button_to "Log Out",
+            logout_path,
+            method: :delete,
+            data: {
+              turbo_confirm: (@match.in_progress? ?
+                "You are currently in the middle of a game. Are you sure you want to log out?" :
+                "Are you sure you want to log out?")
+            },
+            style: "
+              padding: 8px 14px;
+              border: 2px solid #222;
+              border-radius: 6px;
+              background: white;
+              cursor: pointer;
+              font-weight: bold;
+            " %>
+
+    </div>
+
+  </div>
+
+  <%# ---------- ALERT ---------- %>
+
+  <% if alert %>
+    <p style="
+      text-align: center;
+      color: #b00020;
+      font-weight: normal;
+      margin: 8px 0 12px 0;
+    ">
+      <%= alert %>
+    </p>
+  <% end %>
+
+
+  <%# ---------- WAITING MATCH ---------- %>
 
   <% if @match.waiting? %>
-    <%= button_to "Join as black", join_match_path(@match) %>
+
+    <div style="
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 25px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background: white;
+      text-align: center;
+    ">
+
+      <% if current_user == @match.white_player %>
+
+        <h2>Waiting for an Opponent</h2>
+
+        <p>
+          You are White.
+        </p>
+
+        <p>
+          The game will begin when another player joins.
+        </p>
+
+      <% else %>
+
+        <h2>Join Match</h2>
+
+        <p>
+          <strong><%= @match.white_player.username %></strong>
+          is waiting for an opponent.
+        </p>
+
+        <%= button_to "Join as Black →",
+              join_match_path(@match),
+              method: :post,
+              style: "
+                padding: 10px 18px;
+                border: 1px solid #222;
+                border-radius: 6px;
+                background: white;
+                cursor: pointer;
+                font-weight: bold;
+              " %>
+
+      <% end %>
+
+    </div>
+
+
+  <%# ---------- ACTIVE GAME ---------- %>
+
+  <% elsif @match.in_progress? %>
+
+    <% my_colour = @game_session.colour_of(current_user) %>
+    <% my_turn = @game_session.mover?(current_user) %>
+    <% mover_colour = @game_state[:mover] %>
+    <% mover_is_me = mover_colour == my_colour %>
+    <% opponent_name = current_user == @match.white_player ? @match.black_player.username : @match.white_player.username %>
+
+    <%# ---------- INSTRUCTION ---------- %>
+
+    <div style="
+      text-align: center;
+      min-height: 28px;
+      margin-top: 28px;
+      margin-bottom: 1px;
+    ">
+
+      <p
+        data-game-target="instruction"
+        style="
+          margin: 0;
+          font-size: 16px;
+          font-weight: normal;
+          color: <%= my_turn ? '#247a32' : '#666' %>;
+        "
+      >
+        <% if my_turn %>
+
+          <% if @game_state[:required_play] == "place" %>
+            Your turn — click one of the darker squares to place a piece.
+          <% elsif @game_state[:required_play] == "move" %>
+            Your turn — click one of your available stacks.
+          <% elsif @game_state[:required_play] == "capture" %>
+            Your turn — click one of your available stacks to capture.
+          <% end %>
+
+        <% else %>
+
+          Waiting for <%= opponent_name %> to play...
+
+        <% end %>
+      </p>
+
+      <div style="
+        height: 22px;
+        margin-top: 2px;
+      ">
+        <p
+          data-game-target="message"
+          style="
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+          "
+        ></p>
+      </div>
+
+    </div>
+
+    <%# ---------- BOARD + SIDEBAR ---------- %>
+
+    <div style="
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 22px;
+      flex-wrap: wrap;
+      max-width: 1100px;
+      margin: 0 auto;
+    ">
+
+      <%# ---------- BOARD ---------- %>
+
+      <div style="
+        border: 5px solid #444;
+        border-radius: 10px;
+        padding: 12px 14px 8px 8px;
+        background: #f7f7f7;
+      ">
+
+        <table style="
+          border-collapse: collapse;
+          margin: 0 auto;
+        ">
+
+          <% (1..9).to_a.reverse.each do |row| %>
+
+            <tr>
+
+              <th style="
+                padding-right: 8px;
+                width: 22px;
+                text-align: center;
+                font-size: 16px;
+              ">
+                <%= row %>
+              </th>
+
+              <% ("a".."i").each_with_index do |column, column_index| %>
+
+                <% square = "#{column}#{row}" %>
+                <% playable_square = (column_index + row).odd? %>
+
+                <% if playable_square %>
+
+                  <% stack = @game_state[:squares][square] %>
+                  <% selectable = @game_state[:playable].include?(square) && my_turn %>
+
+                  <td
+                    data-square="<%= square %>"
+                    data-selectable="<%= selectable %>"
+
+                    <% if my_turn %>
+                      data-action="click->game#squareClicked"
+                    <% end %>
+
+                    style="
+                      width: 56px;
+                      height: 56px;
+                      border: 1px solid #999;
+
+                      background:
+                        <%= selectable ? '#c7c7c7' : '#eeeeee' %>;
+
+                      cursor:
+                        <%= my_turn ? 'pointer' : 'default' %>;
+
+                      transition:
+                        background 0.15s ease,
+                        box-shadow 0.15s ease;
+                    "
+                  >
+
+                    <div style="
+                      width: 56px;
+                      height: 56px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    ">
+
+                      <% if stack %>
+
+                        <span style="
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          text-align: center;
+
+                          min-width: 36px;
+                          min-height: 36px;
+                          padding: 3px;
+
+                          border: 1px solid #222;
+                          border-radius: 50%;
+
+                          background:
+                            <%= stack[:owner] == 'white' ? 'white' : 'black' %>;
+
+                          color:
+                            <%= stack[:owner] == 'white' ? 'black' : 'white' %>;
+
+                          font-weight: normal;
+                        ">
+
+                          <%= stack[:cap] %>
+
+                          <% if stack[:prisoners] > 0 %>
+                            /<%= stack[:prisoners] %>
+                          <% end %>
+
+                        </span>
+
+                      <% end %>
+
+                    </div>
+
+                  </td>
+
+                <% else %>
+
+                  <td style="
+                    width: 56px;
+                    height: 56px;
+                    background: transparent;
+                  ">
+                  </td>
+
+                <% end %>
+
+              <% end %>
+
+            </tr>
+
+          <% end %>
+
+
+          <%# COLUMN LABELS %>
+
+          <tr>
+
+            <th></th>
+
+            <% ("A".."I").each do |column| %>
+
+              <th style="
+                height: 26px;
+                text-align: center;
+                font-size: 16px;
+              ">
+                <%= column %>
+              </th>
+
+            <% end %>
+
+          </tr>
+
+        </table>
+
+      </div>
+
+      <%# ---------- RIGHT GAME PANEL ---------- %>
+
+      <div style="
+        width: 190px;
+        border: 1px solid #bbb;
+        border-radius: 10px;
+        background: white;
+        overflow: hidden;
+      ">
+
+        <%# TURN ---------- %>
+
+        <div style="
+          padding: 18px 12px;
+          text-align: center;
+          border-bottom: 1px solid #ddd;
+        ">
+
+          <div style="
+            display: flex;
+            justify-content: center;
+            margin-bottom: 4px;
+          ">
+
+            <span style="
+              width: 46px;
+              height: 46px;
+
+              display: flex;
+              align-items: center;
+              justify-content: center;
+
+              border: 2px solid #222;
+              border-radius: 50%;
+
+              background:
+                <%= mover_colour == 'white' ? 'white' : 'black' %>;
+
+              color:
+                <%= mover_colour == 'white' ? 'black' : 'white' %>;
+
+              font-size: 16px;
+            ">
+              <%= mover_colour == "white" ? "W" : "B" %>
+            </span>
+
+          </div>
+
+          <div style="
+            font-size: 18px;
+            font-weight: bold;
+          ">
+            <%= mover_colour.capitalize %>'s turn
+          </div>
+
+          <div style="
+            margin-top: 4px;
+            color: #666;
+            font-size: 14px;
+          ">
+            <%= mover_is_me ? "(You)" : "(#{opponent_name})" %>
+          </div>
+
+        </div>
+
+        <%# REQUIRED PLAY ---------- %>
+
+        <div style="
+          padding: 15px 12px;
+          text-align: center;
+          border-bottom: 1px solid #ddd;
+        ">
+
+          <div style="
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 5px;
+          ">
+            Required Play
+          </div>
+
+          <div style="
+            font-size: 18px;
+            font-weight: bold;
+          ">
+            <%= @game_state[:required_play]&.capitalize %>
+          </div>
+
+        </div>
+
+        <%# IN HAND ---------- %>
+
+        <div style="
+          padding: 16px 10px 20px 10px;
+          text-align: center;
+        ">
+
+          <div style="
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 12px;
+          ">
+            In Hand
+          </div>
+
+          <div style="
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 18px;
+          ">
+
+            <%# WHITE HAND %>
+
+            <div style="text-align: center;">
+
+              <span style="
+                width: 44px;
+                height: 44px;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                border: 2px solid #222;
+                border-radius: 50%;
+
+                background: white;
+                color: black;
+
+                font-weight: normal;
+              ">
+                <%= @game_state[:hands][:white] %>
+              </span>
+
+              <div style="
+                margin-top: 5px;
+                font-size: 12px;
+                color: #666;
+              ">
+                White
+              </div>
+
+            </div>
+
+            <%# BLACK HAND %>
+
+            <div style="text-align: center;">
+
+              <span style="
+                width: 44px;
+                height: 44px;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                border: 2px solid #222;
+                border-radius: 50%;
+
+                background: black;
+                color: white;
+
+                font-weight: normal;
+              ">
+                <%= @game_state[:hands][:black] %>
+              </span>
+
+              <div style="
+                margin-top: 5px;
+                font-size: 12px;
+                color: #666;
+              ">
+                Black
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <%# ---------- HIDDEN PLAY FORM ---------- %>
+
+    <% if my_turn %>
+
+      <%= form_with url: match_plays_path(@match),
+                    method: :post,
+                    data: { game_target: "playForm" } do %>
+
+        <%= hidden_field_tag :play_type,
+              @game_state[:required_play],
+              data: { game_target: "playType" } %>
+
+        <%= hidden_field_tag :origin,
+              "",
+              data: { game_target: "origin" } %>
+
+        <%= hidden_field_tag :destination,
+              "",
+              data: { game_target: "destination" } %>
+
+      <% end %>
+
+    <% end %>
+
+  <%# ---------- FINISHED GAME ---------- %>
+
+  <% else %>
+
+    <div style="
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 28px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    background: white;
+    text-align: center;
+  ">
+
+    <h2 style="margin-top: 0;">Game Over</h2>
+
+    <% if @match.winner == current_user %>
+      <h2 style="
+        color: #247a32;
+        margin: 18px 0;
+      ">
+        You Won!
+      </h2>
+    <% else %>
+      <h2 style="
+        color: #b00020;
+        margin: 18px 0;
+      ">
+        You Lost
+      </h2>
+    <% end %>
+
+    <%= link_to "← Back to Matches",
+          matches_path,
+          style: "
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 14px;
+            border: 2px solid #222;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #222;
+            background: white;
+            font-weight: bold;
+          " %>
+
+  </div>
+
   <% end %>
 
-  <% if @match.in_progress? %>
-    <%= button_to "Resign", resign_match_path(@match) %>
-  <% end %>
-
-  <%= link_to "Back to matches", matches_path %>
 </div>

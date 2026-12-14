@@ -1,9 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
-import consumer from "channels/consumer"
+import consumer from "../channels/consumer"
 
 export default class extends Controller {
-  static values = { matchId: Number }
-  static targets = ["board", "message"]
+  static values = {
+    matchId: Number,
+    requiredPlay: String,
+    canPlay: Boolean,
+    destinations: Object
+  }
+  
+  static targets = [
+    "board",
+    "message",
+    "instruction",
+    "playForm",
+    "playType",
+    "origin",
+    "destination"
+  ]
 
   connect() {
     let self = this
@@ -17,10 +31,8 @@ export default class extends Controller {
       },
       //if connection fails, we come back
       connected: function () {
-        if (self.hasConnected) {
-          self.updateBoard()
-        }
-        self.hasConnected = true
+        //self.updateBoard()
+        //caused refresh loop
       }
     })
   }
@@ -102,4 +114,166 @@ export default class extends Controller {
       this.messageTarget.textContent = text
     }
   }
+
+  squareClicked(event) {
+    if (!this.canPlayValue || !this.hasPlayFormTarget) {
+      return
+    }
+
+    const squareElement = event.currentTarget
+    const square = squareElement.dataset.square
+    const selectable =
+      squareElement.dataset.selectable === "true"
+
+    const playType = this.requiredPlayValue
+
+    if (playType === "place") {
+
+      if (!selectable) {
+        this.displayInstruction(
+          "That square cannot be used. Choose one of the darker squares.",
+          true
+        )
+
+        return
+      }
+
+      this.destinationTarget.value = square
+      this.playFormTarget.requestSubmit()
+
+      return
+    }
+
+    if (this.originTarget.value === "") {
+
+      if (!selectable) {
+        this.displayInstruction(
+          "That stack cannot be selected. Choose one of the darker squares.",
+          true
+        )
+
+        return
+      }
+
+      this.originTarget.value = square
+
+      this.clearSquareHighlights()
+
+      // Selected origin
+      squareElement.style.background = "#a9a9a9"
+      squareElement.style.boxShadow =
+        "inset 0 0 0 2px #222"
+
+      this.showDestinationSquares(square)
+
+      if (playType === "capture") {
+        this.displayInstruction(
+          "Select a square to jump to."
+        )
+      } else {
+        this.displayInstruction(
+          "Select a destination square."
+        )
+      }
+
+      return
+    }
+
+    if (this.originTarget.value === square) {
+
+      this.originTarget.value = ""
+
+      this.restorePlayableSquares()
+
+      if (playType === "capture") {
+        this.displayInstruction(
+          "Selection cancelled. Choose a stack to capture with."
+        )
+      } else {
+        this.displayInstruction(
+          "Selection cancelled. Choose a stack to move."
+        )
+      }
+
+      return
+    }
+
+    const origin = this.originTarget.value
+
+    const validDestinations =
+      this.destinationsValue[origin] || []
+
+
+    if (!validDestinations.includes(square)) {
+
+      this.displayInstruction(
+        "That destination is not valid. Choose one of the darker squares.",
+        true
+      )
+
+      return
+    }
+
+    this.destinationTarget.value = square
+    this.playFormTarget.requestSubmit()
+  }
+
+  showDestinationSquares(originSquare) {
+    const destinations =
+      this.destinationsValue[originSquare] || []
+
+    this.element
+      .querySelectorAll("[data-square]")
+      .forEach((cell) => {
+
+        if (destinations.includes(cell.dataset.square)) {
+          cell.style.background = "#b5b5b5"
+          cell.dataset.destination = "true"
+        } else {
+          cell.dataset.destination = "false"
+        }
+      })
+  }
+
+  clearSquareHighlights() {
+    this.element
+      .querySelectorAll("[data-square]")
+      .forEach((cell) => {
+
+        cell.style.background = "#eeeeee"
+        cell.style.boxShadow = ""
+        cell.dataset.destination = "false"
+      })
+  }
+
+  restorePlayableSquares() {
+    this.element
+      .querySelectorAll("[data-square]")
+      .forEach((cell) => {
+
+        cell.style.boxShadow = ""
+        cell.dataset.destination = "false"
+
+        if (cell.dataset.selectable === "true") {
+          cell.style.background = "#c7c7c7"
+        } else {
+          cell.style.background = "#eeeeee"
+        }
+      })
+  }
+
+  displayInstruction(text, isError = false) {
+    if (!this.hasInstructionTarget) {
+      return
+    }
+
+    this.instructionTarget.textContent = text
+
+    if (isError) {
+      this.instructionTarget.style.color = "#b00020"
+    } else {
+      this.instructionTarget.style.color = "#247a32"
+    }
+  }
+
 }
